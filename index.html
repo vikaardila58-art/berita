@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI Bahasa Indonesia Kelas XI - Struktur Berita Inovasi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Fredoka untuk kesan ceria dan modern -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti untuk efek selebrasi -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Fredoka"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        },
+                        sunny: {
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                        },
+                        coral: {
+                            100: '#ffe4e6',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                        },
+                        mint: {
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                        },
+                        grape: {
+                            100: '#f3e8ff',
+                            500: '#a855f7',
+                            600: '#9333ea',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'pop': 'pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(0.9)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi Scrollbar yang ramah */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .pyramid-clip-top {
+            clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%);
+        }
+        .pyramid-clip-mid {
+            clip-path: polygon(18% 0, 82% 0, 65% 100%, 35% 100%);
+        }
+        .pyramid-clip-bot {
+            clip-path: polygon(35% 0, 65% 0, 50% 100%, 50% 100%);
+        }
+        /* Transisi mulus antar tab */
+        .tab-content {
+            display: none;
+            animation: pop 0.35s ease-out forwards;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-sky-50 via-indigo-50 to-amber-50 min-h-screen text-slate-800 flex flex-col selection:bg-sunny-400 selection:text-slate-900">
+
+    <!-- Top Header & Status Bar (Skor, Level, Progres, & Kontrol Suara) -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-sky-100 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo & Identitas Mapel -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-600 to-grape-500 text-white flex items-center justify-center shadow-md transform -rotate-3">
+                    <i class="fa-solid fa-newspaper text-xl"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-brand-600 bg-brand-100 px-2 py-0.5 rounded-full">Bahasa Indonesia • XI (Fase F)</span>
+                    <h1 class="font-display font-bold text-lg sm:text-xl text-slate-800 leading-tight">Lab Berita Inovasi</h1>
+                </div>
+            </div>
+
+            <!-- Indikator Gamifikasi: Level, Skor, Progres -->
+            <div class="flex items-center gap-2 sm:gap-4 flex-wrap">
+                <!-- Tombol Audio Narasi Global -->
+                <button id="btn-audio-toggle" onclick="toggleNarration()" title="Aktifkan/Matikan Narasi Suara" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 font-semibold text-xs sm:text-sm transition-all border border-amber-300 shadow-sm">
+                    <i id="audio-icon" class="fa-solid fa-volume-high"></i>
+                    <span class="hidden sm:inline" id="audio-label">Narasi Aktif</span>
+                </button>
+
+                <!-- Badge Level -->
+                <div class="flex items-center gap-2 bg-grape-100 border border-grape-200 px-3 py-1.5 rounded-full">
+                    <i class="fa-solid fa-medal text-grape-600"></i>
+                    <div class="text-xs sm:text-sm">
+                        <span class="text-slate-500 hidden md:inline">Level:</span>
+                        <span id="user-level" class="font-bold text-grape-700">Jurnalis Pemula</span>
+                    </div>
+                </div>
+
+                <!-- Badge Skor -->
+                <div class="flex items-center gap-2 bg-mint-100 border border-mint-200 px-3 py-1.5 rounded-full">
+                    <i class="fa-solid fa-star text-amber-500"></i>
+                    <span id="user-score" class="font-display font-bold text-sm sm:text-base text-mint-700">0 Poin</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar Keseluruhan -->
+        <div class="w-full bg-slate-200 h-2">
+            <div id="global-progress-bar" class="bg-gradient-to-r from-brand-500 via-grape-500 to-mint-500 h-2 transition-all duration-500" style="width: 20%;"></div>
+        </div>
+    </header>
+
+    <!-- Navigasi Utama (Peta Belajar) -->
+    <nav class="max-w-6xl mx-auto w-full px-4 pt-5 pb-2">
+        <div class="bg-white p-2 rounded-2xl shadow-sm border border-slate-200/80 grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <button onclick="switchTab('beranda')" id="nav-beranda" class="nav-btn active flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all bg-brand-600 text-white shadow-md">
+                <i class="fa-solid fa-rocket"></i>
+                <span>1. Beranda</span>
+            </button>
+            <button onclick="switchTab('materi')" id="nav-materi" class="nav-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>2. Bedah Struktur</span>
+            </button>
+            <button onclick="switchTab('simulasi')" id="nav-simulasi" class="nav-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-puzzle-piece"></i>
+                <span>3. Simulasi Redaksi</span>
+            </button>
+            <button onclick="switchTab('latihan')" id="nav-latihan" class="nav-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-clipboard-check"></i>
+                <span>4. Uji Kemampuan</span>
+            </button>
+            <button onclick="switchTab('refleksi')" id="nav-refleksi" class="nav-btn col-span-2 sm:col-span-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-award"></i>
+                <span>5. Rangkuman</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow max-w-6xl mx-auto w-full px-4 py-6">
+
+        <!-- ==================== TAB 1: BERANDA & APERSEPSI ==================== -->
+        <section id="tab-beranda" class="tab-content active">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-2 border-sky-100 relative overflow-hidden">
+                <!-- Dekorasi Latar -->
+                <div class="absolute -top-12 -right-12 w-48 h-48 bg-sunny-100 rounded-full opacity-60 pointer-events-none"></div>
+                <div class="absolute -bottom-16 -left-16 w-56 h-56 bg-brand-100 rounded-full opacity-60 pointer-events-none"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="inline-flex items-center gap-2 bg-sunny-100 text-amber-800 px-4 py-1.5 rounded-full text-sm font-bold border border-sunny-400">
+                            <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                            <span>Menyajikan Berita Inovasi yang Menghibur</span>
+                        </div>
+                        <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-800 leading-tight">
+                            Bongkar Rahasia di Balik <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-grape-600">Berita Viral & Inovatif!</span>
+                        </h2>
+                        <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+                            Pernahkah kamu membaca berita tentang siswa SMK yang merakit motor listrik dari barang bekas, atau aplikasi pendeteksi sampah plastik buatan remaja? Mengapa berita inovasi terasa begitu menarik dan mudah dipahami? Jawabannya ada pada <strong>struktur penyajiannya</strong>!
+                        </p>
+
+                        <!-- Kartu Tujuan Pembelajaran -->
+                        <div class="bg-sky-50 border-l-4 border-brand-500 p-4 rounded-r-2xl space-y-2">
+                            <h3 class="font-bold text-brand-700 flex items-center gap-2 text-sm uppercase tracking-wide">
+                                <i class="fa-solid fa-bullseye"></i> Tujuan Pembelajaran Hari Ini:
+                            </h3>
+                            <p class="text-slate-700 font-medium text-sm sm:text-base">
+                                Setelah menjelajahi media ini, kamu diharapkan mampu <strong>mengidentifikasi struktur berita (kepala berita, tubuh berita, dan ekor berita)</strong> secara tepat pada teks berita inovasi bertema kehidupan sehari-hari.
+                            </p>
+                        </div>
+
+                        <!-- Kontrol Narasi & Mulai -->
+                        <div class="flex flex-wrap items-center gap-4 pt-2">
+                            <button onclick="switchTab('materi')" class="px-7 py-4 bg-gradient-to-r from-brand-600 to-grape-600 hover:from-brand-700 hover:to-grape-700 text-white font-bold rounded-2xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all flex items-center gap-3 text-base sm:text-lg">
+                                <span>Mulai Petualangan Belajar</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button onclick="speakText('Selamat datang di Laboratorium Berita Inovasi! Hari ini kita akan belajar mengenali tiga bagian utama berita, yaitu kepala berita, tubuh berita, dan ekor berita melalui contoh inovasi di sekitar kita. Klik tombol Mulai Petualangan Belajar untuk memulai!')" class="px-5 py-4 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold rounded-2xl border border-amber-300 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-headphones"></i>
+                                <span>Dengarkan Pengantar</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ilustrasi Animasi Interaktif SVG -->
+                    <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                        <div class="relative w-full max-w-sm bg-gradient-to-b from-brand-50 to-indigo-100 p-6 rounded-3xl border-2 border-white shadow-inner">
+                            <svg viewBox="0 0 300 280" class="w-full h-auto animate-float drop-shadow-md">
+                                <!-- Ilustrasi Koran Digital / Tablet Berita Inovasi -->
+                                <rect x="45" y="20" width="210" height="240" rx="20" fill="#ffffff" stroke="#0284c7" stroke-width="6"/>
+                                <rect x="65" y="40" width="170" height="25" rx="8" fill="#0ea5e9"/>
+                                <circle cx="80" cy="52" r="5" fill="#fef08a"/>
+                                <rect x="95" y="48" width="90" height="8" rx="4" fill="#ffffff"/>
+                                <!-- Bagian Kepala Berita (Highlight) -->
+                                <rect x="65" y="78" width="170" height="48" rx="10" fill="#ffe4e6" stroke="#f43f5e" stroke-width="2" stroke-dasharray="4"/>
+                                <rect x="75" y="88" width="110" height="10" rx="5" fill="#e11d48"/>
+                                <rect x="75" y="104" width="145" height="8" rx="4" fill="#fb7185"/>
+                                <!-- Bagian Tubuh Berita -->
+                                <rect x="65" y="136" width="170" height="62" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+                                <rect x="75" y="146" width="150" height="8" rx="4" fill="#d97706"/>
+                                <rect x="75" y="160" width="135" height="8" rx="4" fill="#fbbf24"/>
+                                <rect x="75" y="174" width="145" height="8" rx="4" fill="#fbbf24"/>
+                                <!-- Bagian Ekor Berita -->
+                                <rect x="65" y="208" width="170" height="36" rx="10" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+                                <rect x="75" y="222" width="120" height="8" rx="4" fill="#059669"/>
+                                <!-- Ikon Bohlam Inovasi Melayang -->
+                                <circle cx="245" cy="55" r="28" fill="#fbbf24" stroke="#ffffff" stroke-width="4"/>
+                                <path d="M245 40 C237 40 232 46 232 53 C232 58 235 62 239 64 L239 69 L251 69 L251 64 C255 62 258 58 258 53 C258 46 253 40 245 40 Z" fill="#ffffff"/>
+                                <rect x="240" y="71" width="10" height="4" rx="2" fill="#78350f"/>
+                            </svg>
+                            <div class="mt-3 text-center">
+                                <span class="text-xs font-bold text-slate-500 bg-white px-3 py-1 rounded-full shadow-sm">
+                                    ✨ Konsep Piramida Terbalik dalam Berita
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: EKSPLORASI MATERI INTERAKTIF ==================== -->
+        <section id="tab-materi" class="tab-content">
+            <div class="space-y-6">
+                <!-- Header Materi -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-grape-600 bg-grape-100 px-3 py-1 rounded-full">Eksplorasi Konsep</span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Anatomi Piramida Terbalik Berita</h2>
+                        <p class="text-slate-600 text-sm sm:text-base">Klik setiap tingkat piramida di bawah ini untuk membedah fungsi dan ciri-cirinya!</p>
+                    </div>
+                    <button onclick="speakText('Berita inovasi disusun menggunakan pola piramida terbalik. Informasi paling penting diletakkan di bagian paling atas, yaitu kepala berita, diikuti tubuh berita, dan ditutup dengan ekor berita. Silakan klik setiap bagian piramida untuk mempelajarinya.')" class="self-start md:self-center px-4 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold rounded-xl text-sm flex items-center gap-2 border border-amber-300 transition-all">
+                        <i class="fa-solid fa-volume-high"></i> Dengarkan Penjelasan
+                    </button>
+                </div>
+
+                <!-- Grid Interaktif: Piramida Terbalik & Kartu Detail -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Kolom Kiri: Piramida Terbalik Interaktif -->
+                    <div class="lg:col-span-5 bg-white p-6 rounded-3xl shadow-lg border border-slate-200 flex flex-col items-center">
+                        <h3 class="font-display font-bold text-lg text-slate-700 mb-4">Klik Bagian Piramida 👇</h3>
+                        
+                        <div class="w-full max-w-xs space-y-2 select-none">
+                            <!-- Tingkat 1: Kepala Berita -->
+                            <button onclick="selectPyramidPart('kepala')" id="pyr-btn-kepala" class="w-full h-24 bg-gradient-to-r from-coral-500 to-rose-500 hover:from-coral-600 hover:to-rose-600 text-white font-display font-bold text-lg rounded-t-2xl shadow-md transform transition-all hover:scale-[1.03] flex flex-col items-center justify-center p-2 ring-4 ring-rose-300">
+                                <span>1. KEPALA BERITA (Lead)</span>
+                                <span class="text-xs font-sans font-normal opacity-90">Informasi Paling Penting (ADIKSIMBA)</span>
+                            </button>
+
+                            <!-- Tingkat 2: Tubuh Berita -->
+                            <button onclick="selectPyramidPart('tubuh')" id="pyr-btn-tubuh" class="w-4/5 mx-auto h-24 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-display font-bold text-lg rounded-xl shadow-md transform transition-all hover:scale-[1.03] flex flex-col items-center justify-center p-2">
+                                <span>2. TUBUH BERITA (Body)</span>
+                                <span class="text-xs font-sans font-normal opacity-90">Penjelasan Rinci & Kronologi</span>
+                            </button>
+
+                            <!-- Tingkat 3: Ekor Berita -->
+                            <button onclick="selectPyramidPart('ekor')" id="pyr-btn-ekor" class="w-3/5 mx-auto h-24 bg-gradient-to-r from-mint-500 to-teal-600 hover:from-mint-600 hover:to-teal-700 text-white font-display font-bold text-lg rounded-b-2xl shadow-md transform transition-all hover:scale-[1.03] flex flex-col items-center justify-center p-2">
+                                <span>3. EKOR BERITA (Tail)</span>
+                                <span class="text-xs font-sans font-normal opacity-90">Info Tambahan / Harapan</span>
+                            </button>
+                        </div>
+
+                        <div class="mt-6 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-600 text-center">
+                            <i class="fa-solid fa-circle-info text-brand-500 mr-1"></i>
+                            Semakin ke atas, tingkat kepentingan informasi semakin tinggi agar pembaca langsung menangkap inti inovasi!
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Penjelasan Detail & Contoh Kontekstual -->
+                    <div class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-3xl shadow-lg border-2 border-rose-200 transition-all" id="pyramid-detail-card">
+                        <!-- Konten diisi secara dinamis oleh JS -->
+                    </div>
+                </div>
+
+                <!-- Contoh Teks Berita Utuh dengan Highlighter Interaktif -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200">
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-brand-600 bg-brand-100 px-3 py-1 rounded-full">Studi Kasus Nyata</span>
+                            <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800 mt-1">Bedah Teks: Inovasi Sehari-hari</h3>
+                        </div>
+                        <!-- Tombol Filter Warna Struktur -->
+                        <div class="flex flex-wrap gap-2 text-xs font-bold">
+                            <button onclick="highlightSample('all')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white shadow-sm">Tampilkan Semua Warna</button>
+                            <button onclick="highlightSample('kepala')" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 border border-rose-300">Fokus Kepala</button>
+                            <button onclick="highlightSample('tubuh')" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-300">Fokus Tubuh</button>
+                            <button onclick="highlightSample('ekor')" class="px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300">Fokus Ekor</button>
+                        </div>
+                    </div>
+
+                    <article class="bg-slate-50 p-5 sm:p-6 rounded-2xl border border-slate-200 space-y-4 leading-relaxed text-slate-800">
+                        <h4 class="font-display font-bold text-xl sm:text-2xl text-slate-900">
+                            Keren! Siswa SMA di Bandung Sulap Limbah Kulit Singkong Jadi Plastik Ramah Lingkungan
+                        </h4>
+                        <p class="text-xs text-slate-500 font-semibold"><i class="fa-regular fa-calendar mr-1"></i> Rubrik Inovasi Muda • Waktu baca: 2 menit</p>
+
+                        <!-- Paragraf 1: Kepala -->
+                        <div id="sample-kepala" class="p-4 rounded-xl bg-rose-50 border-l-4 border-rose-500 transition-all">
+                            <span class="inline-block text-xs font-extrabold uppercase text-rose-600 mb-1">📌 Kepala Berita (Lead)</span>
+                            <p>
+                                <strong>BANDUNG</strong> — Tiga siswa SMA Negeri di Kota Bandung berhasil menciptakan kantong plastik ramah lingkungan (bioplastik) berbahan dasar limbah kulit singkong pada pekan lalu. Inovasi kreatif ini digagas untuk mengurangi tumpukan sampah plastik sekali pakai di lingkungan sekolah dan pasar tradisional.
+                            </p>
+                        </div>
+
+                        <!-- Paragraf 2: Tubuh -->
+                        <div id="sample-tubuh" class="p-4 rounded-xl bg-amber-50 border-l-4 border-amber-500 transition-all space-y-3">
+                            <span class="inline-block text-xs font-extrabold uppercase text-amber-700 mb-1">⚙️ Tubuh Berita (Body)</span>
+                            <p>
+                                Ketua tim peneliti muda, Nabila Putri, menjelaskan bahwa ide tersebut muncul saat melihat banyaknya kulit singkong yang terbuang percuma di sentra pembuat keripik dekat sekolahnya. Setelah melakukan uji coba di laboratorium sekolah selama dua bulan, mereka menemukan bahwa kandungan pati dalam kulit singkong dapat diolah menjadi lembaran plastik yang kuat namun mudah terurai.
+                            </p>
+                            <p>
+                                "Proses pembuatannya cukup sederhana, kulit singkong diekstrak patinya, lalu dicampur dengan gliserol alami dan asam asetat. Bioplastik ini bisa larut dalam air hangat dan terurai di tanah hanya dalam waktu 14 hari," ujar Nabila dengan antusias.
+                            </p>
+                        </div>
+
+                        <!-- Paragraf 3: Ekor -->
+                        <div id="sample-ekor" class="p-4 rounded-xl bg-emerald-50 border-l-4 border-emerald-500 transition-all">
+                            <span class="inline-block text-xs font-extrabold uppercase text-emerald-700 mb-1">🌱 Ekor Berita (Tail)</span>
+                            <p>
+                                Ke depannya, pihak sekolah berencana bekerja sama dengan pelaku UMKM kuliner setempat untuk memproduksi kemasan bioplastik ini secara massal agar dapat digunakan masyarakat luas.
+                            </p>
+                        </div>
+                    </article>
+
+                    <div class="mt-6 flex justify-end">
+                        <button onclick="switchTab('simulasi')" class="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow-md transition-all flex items-center gap-2">
+                            <span>Lanjut ke Simulasi Redaksi</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: SIMULASI REDAKSI INTERAKTIF ==================== -->
+        <section id="tab-simulasi" class="tab-content">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-indigo-100 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600 bg-amber-100 px-3 py-1 rounded-full">Simulasi Praktik</span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Meja Redaksi: Susun Piramida Berita!</h2>
+                        <p class="text-slate-600 text-sm sm:text-base">
+                            Kamu adalah editor rubrik <em>Inovasi Hits</em>! Susunlah tiga potongan paragraf acak di bawah ini ke dalam kotak struktur yang tepat (<strong>Kepala, Tubuh, dan Ekor Berita</strong>).
+                        </p>
+                    </div>
+                    <!-- Pilih Kasus Simulasi -->
+                    <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-xl">
+                        <button onclick="loadSimulation(0)" id="sim-case-0" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-brand-600 shadow-sm">Kasus 1: Sepatu Cas HP</button>
+                        <button onclick="loadSimulation(1)" id="sim-case-1" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">Kasus 2: Helm Anti Ngantuk</button>
+                    </div>
+                </div>
+
+                <!-- Judul Berita Simulasi -->
+                <div class="bg-gradient-to-r from-sky-50 to-indigo-50 p-4 rounded-2xl border border-sky-200 text-center">
+                    <span class="text-xs font-bold text-brand-600 uppercase">Judul Berita yang Akan Diterbitkan:</span>
+                    <h3 id="sim-headline" class="font-display font-bold text-lg sm:text-xl text-slate-800 mt-1"></h3>
+                </div>
+
+                <!-- Area Kerja Simulasi: Bank Paragraf (Kiri) & Slot Struktur (Kanan) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Bank Potongan Paragraf Acak -->
+                    <div class="lg:col-span-5 space-y-3">
+                        <h4 class="font-bold text-slate-700 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-shuffle text-grape-500"></i> Potongan Paragraf Acak (Klik untuk memilih):
+                        </h4>
+                        <div id="sim-bank" class="space-y-3">
+                            <!-- Kartu paragraf akan dirender via JS -->
+                        </div>
+                        <p class="text-xs text-slate-500 italic">
+                            💡 Tip: Klik satu kartu paragraf di atas, lalu klik kotak struktur tujuan di sebelah kanan untuk menempatkannya!
+                        </p>
+                    </div>
+
+                    <!-- Slot Piramida Berita (Target Penempatan) -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <h4 class="font-bold text-slate-700 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-brand-500"></i> Susunan Struktur Berita:
+                        </h4>
+
+                        <!-- Slot 1: Kepala -->
+                        <div onclick="placeToSlot('kepala')" id="slot-kepala" class="cursor-pointer p-4 rounded-2xl border-2 border-dashed border-rose-300 bg-rose-50/50 hover:bg-rose-50 transition-all min-h-[110px] flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold uppercase text-rose-600 bg-rose-100 px-2.5 py-0.5 rounded-full">1. Kepala Berita (Inti / ADIKSIMBA)</span>
+                                <span class="text-xs text-rose-400 font-semibold" id="status-kepala">Klik untuk menaruh paragraf</span>
+                            </div>
+                            <div id="content-kepala" class="text-sm text-slate-700 mt-2 font-medium">
+                                <span class="text-slate-400 italic">Belum ada paragraf dipilih...</span>
+                            </div>
+                        </div>
+
+                        <!-- Slot 2: Tubuh -->
+                        <div onclick="placeToSlot('tubuh')" id="slot-tubuh" class="cursor-pointer p-4 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/50 hover:bg-amber-50 transition-all min-h-[110px] flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold uppercase text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">2. Tubuh Berita (Cara Kerja & Detail)</span>
+                                <span class="text-xs text-amber-500 font-semibold" id="status-tubuh">Klik untuk menaruh paragraf</span>
+                            </div>
+                            <div id="content-tubuh" class="text-sm text-slate-700 mt-2 font-medium">
+                                <span class="text-slate-400 italic">Belum ada paragraf dipilih...</span>
+                            </div>
+                        </div>
+
+                        <!-- Slot 3: Ekor -->
+                        <div onclick="placeToSlot('ekor')" id="slot-ekor" class="cursor-pointer p-4 rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50 transition-all min-h-[110px] flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold uppercase text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">3. Ekor Berita (Harapan & Penutup)</span>
+                                <span class="text-xs text-emerald-500 font-semibold" id="status-ekor">Klik untuk menaruh paragraf</span>
+                            </div>
+                            <div id="content-ekor" class="text-sm text-slate-700 mt-2 font-medium">
+                                <span class="text-slate-400 italic">Belum ada paragraf dipilih...</span>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Aksi Simulasi -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                            <button onclick="resetSimulation()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm transition-all">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Ulangi Susunan
+                            </button>
+                            <button onclick="checkSimulation()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-mint-500 to-teal-600 hover:from-mint-600 hover:to-teal-700 text-white font-bold text-sm shadow-md transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-check-double"></i> Periksa Susunan Redaksi
+                            </button>
+                        </div>
+
+                        <!-- Kotak Umpan Balik Simulasi -->
+                        <div id="sim-feedback" class="hidden p-4 rounded-2xl border text-sm font-medium animate-pop"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: LATIHAN SOAL & UMPAN BALIK LANGSUNG ==================== -->
+        <section id="tab-latihan" class="tab-content">
+            <div class="max-w-3xl mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-grape-100">
+                <!-- Header Kuis -->
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-grape-600 bg-grape-100 px-3 py-1 rounded-full">Evaluasi Interaktif</span>
+                        <h2 class="font-display text-2xl font-bold text-slate-800 mt-1">Tantangan Detektif Struktur Berita</h2>
+                    </div>
+                    <div class="text-right">
+                        <span id="quiz-counter" class="font-display font-bold text-lg text-brand-600 bg-brand-50 px-4 py-1.5 rounded-xl border border-brand-200">
+                            Soal 1 / 5
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Kontainer Soal -->
+                <div id="quiz-body" class="py-6 space-y-5">
+                    <!-- Cuplikan Teks Berita Soal -->
+                    <div class="bg-sky-50/80 p-5 rounded-2xl border border-sky-200 relative">
+                        <span class="absolute -top-3 left-4 bg-brand-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase">Cuplikan Teks Berita</span>
+                        <p id="quiz-passage" class="text-slate-800 text-sm sm:text-base leading-relaxed italic mt-1"></p>
+                    </div>
+
+                    <!-- Pertanyaan -->
+                    <h3 id="quiz-question" class="font-bold text-base sm:text-lg text-slate-800"></h3>
+
+                    <!-- Pilihan Jawaban -->
+                    <div id="quiz-options" class="space-y-3">
+                        <!-- Opsi dirender via JS -->
+                    </div>
+
+                    <!-- Kotak Umpan Balik & Pembahasan -->
+                    <div id="quiz-feedback" class="hidden p-5 rounded-2xl border-2 space-y-2 animate-pop">
+                        <div class="flex items-center gap-2 font-display font-bold text-base" id="quiz-feedback-title"></div>
+                        <p id="quiz-feedback-explanation" class="text-sm leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- Navigasi Soal -->
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <button onclick="speakCurrentQuestion()" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs sm:text-sm flex items-center gap-2 border border-amber-300">
+                        <i class="fa-solid fa-volume-high"></i> Bacakan Soal
+                    </button>
+
+                    <button id="btn-next-quiz" onclick="nextQuestion()" class="hidden px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition-all flex items-center gap-2">
+                        <span>Soal Berikutnya</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <!-- Layar Hasil Akhir Kuis -->
+                <div id="quiz-result-screen" class="hidden py-8 text-center space-y-5 animate-pop">
+                    <div class="w-20 h-20 mx-auto bg-sunny-100 text-amber-500 rounded-full flex items-center justify-center text-4xl shadow-inner">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h3 class="font-display text-3xl font-bold text-slate-800">Kuis Selesai!</h3>
+                    <p id="quiz-final-msg" class="text-slate-600 max-w-md mx-auto"></p>
+                    <div class="inline-block bg-slate-50 border border-slate-200 px-6 py-4 rounded-2xl">
+                        <span class="text-xs text-slate-500 uppercase font-bold block">Skor Evaluasi Kamu</span>
+                        <span id="quiz-final-score" class="font-display text-4xl font-bold text-brand-600">100</span>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-3 pt-2">
+                        <button onclick="restartQuiz()" class="px-5 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> Ulangi Kuis
+                        </button>
+                        <button onclick="switchTab('refleksi')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-brand-600 to-grape-600 text-white font-bold text-sm shadow-md">
+                            Lihat Rangkuman & Refleksi <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: RANGKUMAN & REFLEKSI PEMBELAJARAN ==================== -->
+        <section id="tab-refleksi" class="tab-content">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Kolom Kiri: Rangkuman Visual -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200 space-y-5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-mint-600 bg-mint-100 px-3 py-1 rounded-full">Intisari Materi</span>
+                            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Rangkuman Pembelajaran</h2>
+                        </div>
+                        <button onclick="speakText('Mari kita rangkum pembelajaran hari ini. Struktur teks berita inovasi menggunakan pola piramida terbalik yang terdiri atas tiga bagian. Pertama, kepala berita yang memuat inti peristiwa dan unsur ADIKSIMBA. Kedua, tubuh berita yang menjelaskan proses, kronologi, serta kutipan narasumber. Ketiga, ekor berita yang berisi informasi tambahan, harapan, atau rencana tindak lanjut.')" class="px-3.5 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl text-xs font-bold border border-amber-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-volume-high"></i> Dengarkan
+                        </button>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex gap-4 items-start">
+                            <div class="w-10 h-10 rounded-xl bg-rose-500 text-white font-display font-bold flex items-center justify-center shrink-0">1</div>
+                            <div>
+                                <h3 class="font-bold text-rose-800 text-base">Kepala Berita (Lead / Teras Berita)</h3>
+                                <p class="text-sm text-slate-700 mt-1">Berada di paragraf awal. Memuat informasi paling penting dan menarik perhatian pembaca (unsur <em>Apa, Di mana, Kapan, Siapa</em>). Berfungsi menjadi daya tarik utama berita inovasi.</p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex gap-4 items-start">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500 text-white font-display font-bold flex items-center justify-center shrink-0">2</div>
+                            <div>
+                                <h3 class="font-bold text-amber-800 text-base">Tubuh Berita (Body)</h3>
+                                <p class="text-sm text-slate-700 mt-1">Berada di bagian tengah. Menguraikan unsur <em>Mengapa</em> dan <em>Bagaimana</em> inovasi tersebut diciptakan, cara kerjanya, fakta pendukung, serta kutipan wawancara inovator atau ahli.</p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex gap-4 items-start">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white font-display font-bold flex items-center justify-center shrink-0">3</div>
+                            <div>
+                                <h3 class="font-bold text-emerald-800 text-base">Ekor Berita (Tail)</h3>
+                                <p class="text-sm text-slate-700 mt-1">Berada di paragraf penutup. Berisi informasi tambahan yang sifatnya tidak terlalu mendesak, seperti harapan pengembang, rencana ke depan, atau dampak jangka panjang.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Lembar Refleksi Diri Murid -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-brand-100 flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-brand-600 bg-brand-100 px-3 py-1 rounded-full">Refleksi Diri</span>
+                        <h2 class="font-display text-2xl font-bold text-slate-800">Bagaimana Perasaan & Pemahamanmu?</h2>
+                        <p class="text-sm text-slate-600">Pilih emotikon yang paling menggambarkan pemahamanmu setelah mempelajari struktur berita inovasi:</p>
+
+                        <!-- Pilihan Emotikon -->
+                        <div class="grid grid-cols-3 gap-2 pt-1">
+                            <button onclick="selectMood('paham')" id="mood-paham" class="mood-btn p-3 rounded-2xl border-2 border-slate-200 hover:border-mint-500 flex flex-col items-center gap-1 transition-all">
+                                <span class="text-3xl">🤩</span>
+                                <span class="text-xs font-bold text-slate-700">Sangat Paham!</span>
+                            </button>
+                            <button onclick="selectMood('cukup')" id="mood-cukup" class="mood-btn p-3 rounded-2xl border-2 border-slate-200 hover:border-amber-500 flex flex-col items-center gap-1 transition-all">
+                                <span class="text-3xl">🙂</span>
+                                <span class="text-xs font-bold text-slate-700">Cukup Paham</span>
+                            </button>
+                            <button onclick="selectMood('bingung')" id="mood-bingung" class="mood-btn p-3 rounded-2xl border-2 border-slate-200 hover:border-rose-500 flex flex-col items-center gap-1 transition-all">
+                                <span class="text-3xl">🤔</span>
+                                <span class="text-xs font-bold text-slate-700">Perlu Latihan</span>
+                            </button>
+                        </div>
+
+                        <!-- Catatan Refleksi -->
+                        <div class="space-y-2 pt-2">
+                            <label for="reflection-note" class="block text-xs font-bold text-slate-700 uppercase">
+                                Tuliskan 1 hal baru yang kamu pelajari hari ini:
+                            </label>
+                            <textarea id="reflection-note" rows="3" placeholder="Contoh: Saya jadi tahu kalau bagian awal berita disebut kepala berita yang berisi inti peristiwa..." class="w-full p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-sm"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <button onclick="submitReflection()" class="w-full py-3.5 bg-gradient-to-r from-brand-600 to-grape-600 hover:from-brand-700 hover:to-grape-700 text-white font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i> Simpan Refleksi & Klaim Sertifikat
+                        </button>
+                        <div id="reflection-saved-msg" class="hidden p-4 rounded-2xl bg-mint-50 border border-mint-300 text-mint-800 text-sm text-center space-y-1 animate-pop">
+                            <p class="font-bold">🎉 Terima kasih atas refleksimu!</p>
+                            <p class="text-xs">Total Poin Akhir Kamu: <strong id="final-total-points">0</strong> Poin (<span id="final-rank-badge">Jurnalis Muda</span>)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Sederhana -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 mt-8 text-center text-xs text-slate-500">
+        <p>Media Pembelajaran Interaktif Bahasa Indonesia SMA Kelas XI (Fase F) • Materi: Menyajikan Berita Inovasi yang Menghibur</p>
+    </footer>
+
+    <!-- ==================== SCRIPT LOGIKA INTERAKTIF ==================== -->
+    <script>
+        // -------------------- 1. STATE & GAMIFIKASI --------------------
+        const appState = {
+            score: 0,
+            visitedTabs: new Set(['beranda']),
+            narrationEnabled: true,
+            selectedCardId: null,
+            simCaseIndex: 0,
+            simPlacements: { kepala: null, tubuh: null, ekor: null },
+            simCompleted: [false, false],
+            quizIndex: 0,
+            quizScore: 0,
+            quizAnswered: false,
+            selectedMood: null
+        };
+
+        function addScore(points, reason) {
+            appState.score += points;
+            document.getElementById('user-score').textContent = `${appState.score} Poin`;
+            updateLevel();
+        }
+
+        function updateLevel() {
+            const levelEl = document.getElementById('user-level');
+            if (appState.score >= 150) {
+                levelEl.textContent = 'Pemimpin Redaksi 🏆';
+            } else if (appState.score >= 80) {
+                levelEl.textContent = 'Editor Kreatif ⭐';
+            } else if (appState.score >= 30) {
+                levelEl.textContent = 'Reporter Muda 🎙️';
+            } else {
+                levelEl.textContent = 'Jurnalis Pemula';
+            }
+        }
+
+        function updateProgress() {
+            const totalTabs = 5;
+            const percentage = Math.round((appState.visitedTabs.size / totalTabs) * 100);
+            document.getElementById('global-progress-bar').style.width = `${percentage}%`;
+        }
+
+        // -------------------- 2. NAVIGASI TAB --------------------
+        function switchTab(tabId) {
+            // Hentikan suara narasi yang sedang berjalan saat pindah tab
+            window.speechSynthesis.cancel();
+
+            // Sembunyikan semua tab
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            // Reset tombol navigasi
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-600', 'text-white', 'shadow-md');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+
+            // Aktifkan tab terpilih
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+            activeBtn.classList.add('bg-brand-600', 'text-white', 'shadow-md');
+
+            // Catat progres kunjungan
+            if (!appState.visitedTabs.has(tabId)) {
+                appState.visitedTabs.add(tabId);
+                addScore(10);
+                updateProgress();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // -------------------- 3. NARASI AUDIO (WEB SPEECH API - TANPA MUSIK LATAR) --------------------
+        function toggleNarration() {
+            appState.narrationEnabled = !appState.narrationEnabled;
+            const icon = document.getElementById('audio-icon');
+            const label = document.getElementById('audio-label');
+            const btn = document.getElementById('btn-audio-toggle');
+
+            if (appState.narrationEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                label.textContent = 'Narasi Aktif';
+                btn.classList.replace('bg-slate-200', 'bg-amber-100');
+                btn.classList.replace('text-slate-600', 'text-amber-800');
+            } else {
+                window.speechSynthesis.cancel();
+                icon.className = 'fa-solid fa-volume-xmark';
+                label.textContent = 'Narasi Mati';
+                btn.classList.replace('bg-amber-100', 'bg-slate-200');
+                btn.classList.replace('text-amber-800', 'text-slate-600');
+            }
+        }
+
+        function speakText(text) {
+            if (!appState.narrationEnabled) return;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'id-ID';
+                utterance.rate = 1.0;
+                utterance.pitch = 1.05;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // -------------------- 4. MATERI: PIRAMIDA INTERAKTIF --------------------
+        const pyramidData = {
+            kepala: {
+                title: '1. Kepala Berita (Lead / Teras Berita)',
+                badgeColor: 'bg-rose-100 text-rose-700',
+                borderColor: 'border-rose-300',
+                icon: 'fa-bullhorn text-rose-500',
+                desc: 'Kepala berita adalah paragraf pertama yang menjadi "pintu gerbang" pembaca. Pada berita inovasi yang menghibur, kepala berita ditulis secara ringkas, memikat, dan langsung menjawab inti peristiwa.',
+                elements: [
+                    'Memuat unsur utama ADIKSIMBA: <strong>Apa</strong> inovasinya, <strong>Siapa</strong> penemunya, <strong>Di mana</strong>, dan <strong>Kapan</strong> terjadi.',
+                    'Menonjolkan sisi keunikan atau manfaat langsung bagi kehidupan sehari-hari.',
+                    'Menggunakan bahasa yang segar dan memancing rasa penasaran pembaca.'
+                ],
+                example: 'Contoh: "Dua pelajar SMK di Malang menciptakan tempat sampah pintar yang dapat memberikan voucher pulsa otomatis setiap kali warga membuang botol plastik."'
+            },
+            tubuh: {
+                title: '2. Tubuh Berita (Body)',
+                badgeColor: 'bg-amber-100 text-amber-800',
+                borderColor: 'border-amber-300',
+                icon: 'fa-gears text-amber-500',
+                desc: 'Tubuh berita adalah bagian inti yang menguraikan rincian peristiwa secara lebih mendalam setelah pembaca tertarik oleh kepala berita.',
+                elements: [
+                    'Menjawab pertanyaan <strong>Mengapa</strong> (latar belakang masalah) dan <strong>Bagaimana</strong> (proses pembuatan serta cara kerja inovasi).',
+                    'Menyertakan fakta, data uji coba, atau bahan-bahan yang digunakan.',
+                    'Memuat kutipan langsung dari narasumber (penemu, guru pembimbing, atau pengguna).'
+                ],
+                example: 'Contoh: "Alat ini dilengkapi sensor optik pendeteksi jenis plastik dan mikrokontroler sederhana. Menurut Raka, sang perakit, ide ini muncul karena banyaknya botol plastik di kantin sekolah."'
+            },
+            ekor: {
+                title: '3. Ekor Berita (Tail)',
+                badgeColor: 'bg-emerald-100 text-emerald-700',
+                borderColor: 'border-emerald-300',
+                icon: 'fa-seedling text-emerald-500',
+                desc: 'Ekor berita terletak di bagian paling bawah piramida terbalik. Informasi di bagian ini bersifat pelengkap atau tambahan.',
+                elements: [
+                    'Berisi harapan pencipta inovasi di masa depan.',
+                    'Memuat rencana pengembangan selanjutnya atau dukungan dari pihak terkait.',
+                    'Jika bagian ini dipotong karena keterbatasan ruang media, inti berita tetap utuh dan dapat dipahami.'
+                ],
+                example: 'Contoh: "Ke depan, tim pelajar tersebut berharap dapat menggandeng pemerintah daerah untuk memasang mesin serupa di taman-taman kota."'
+            }
+        };
+
+        function selectPyramidPart(part) {
+            const data = pyramidData[part];
+            const card = document.getElementById('pyramid-detail-card');
+
+            // Update ring tombol piramida
+            ['kepala', 'tubuh', 'ekor'].forEach(p => {
+                const btn = document.getElementById(`pyr-btn-${p}`);
+                btn.classList.remove('ring-4', 'ring-rose-300', 'ring-amber-300', 'ring-emerald-300');
+            });
+            const ringMap = { kepala: 'ring-rose-300', tubuh: 'ring-amber-300', ekor: 'ring-emerald-300' };
+            document.getElementById(`pyr-btn-${part}`).classList.add('ring-4', ringMap[part]);
+
+            card.className = `lg:col-span-7 bg-white p-6 sm:p-8 rounded-3xl shadow-lg border-2 ${data.borderColor} transition-all animate-pop`;
+            card.innerHTML = `
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span class="inline-block text-xs font-extrabold uppercase px-3 py-1 rounded-full ${data.badgeColor}">Struktur Berita</span>
+                        <h3 class="font-display text-2xl font-bold text-slate-800 mt-2 flex items-center gap-2">
+                            <i class="fa-solid ${data.icon}"></i> ${data.title}
+                        </h3>
+                    </div>
+                    <button onclick="speakText('${data.title}. ${data.desc} ${data.example}')" class="p-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300" title="Dengarkan bagian ini">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                </div>
+                <p class="text-slate-600 mt-3 leading-relaxed">${data.desc}</p>
+                <div class="mt-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <h4 class="font-bold text-xs uppercase text-slate-500 mb-2">Ciri Utama:</h4>
+                    <ul class="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                        ${data.elements.map(el => `<li>${el}</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="mt-4 p-4 rounded-2xl bg-sky-50 border border-sky-200 text-sm text-brand-800 font-medium">
+                    <i class="fa-solid fa-quote-left text-brand-400 mr-1"></i> ${data.example}
+                </div>
+            `;
+        }
+
+        function highlightSample(filter) {
+            const parts = ['kepala', 'tubuh', 'ekor'];
+            parts.forEach(p => {
+                const el = document.getElementById(`sample-${p}`);
+                if (filter === 'all' || filter === p) {
+                    el.classList.remove('opacity-30', 'scale-[0.99]');
+                    el.classList.add('opacity-100');
+                } else {
+                    el.classList.add('opacity-30', 'scale-[0.99]');
+                    el.classList.remove('opacity-100');
+                }
+            });
+        }
+
+        // -------------------- 5. SIMULASI REDAKSI --------------------
+        const simulationCases = [
+            {
+                headline: 'Unik! Pelajar di Surabaya Ciptakan Sepatu Penghasil Listrik untuk Mengisi Daya Ponsel',
+                items: [
+                    {
+                        id: 'c1-tubuh',
+                        type: 'tubuh',
+                        text: 'Inovasi tersebut bekerja dengan memanfaatkan lempeng piezoelektrik yang dipasang di bagian sol sepatu. Setiap kali pengguna melangkah, tekanan kaki diubah menjadi energi listrik dan disimpan ke dalam baterai mini. "Cukup berjalan kaki sekitar 30 menit, daya yang terkumpul bisa dipakai untuk mengisi baterai ponsel hingga 25 persen," jelas Bagas, sang perancang.'
+                    },
+                    {
+                        id: 'c1-ekor',
+                        type: 'ekor',
+                        text: 'Saat ini, Bagas bersama tim ekstrakurikuler karya ilmiah remaja di sekolahnya tengah menyempurnakan desain sol agar lebih tahan air dan nyaman dipakai berolahraga.'
+                    },
+                    {
+                        id: 'c1-kepala',
+                        type: 'kepala',
+                        text: 'SURABAYA — Seorang siswa kelas XI di Surabaya berhasil merancang sepatu olahraga inovatif yang mampu menghasilkan energi listrik dari pijakan kaki pada awal bulan ini. Sepatu unik ini diciptakan sebagai solusi pengisi daya darurat saat beraktivitas di luar ruangan.'
+                    }
+                ]
+            },
+            {
+                headline: 'Anti Ketiduran! Mahasiswa Ciptakan Helm Pintar Pendeteksi Rasa Kantuk Pengendara Motor',
+                items: [
+                    {
+                        id: 'c2-ekor',
+                        type: 'ekor',
+                        text: 'Ke depannya, tim pengembang berencana mendaftarkan hak paten alat ini dan bekerja sama dengan produsen helm lokal agar harganya tetap terjangkau bagi pelajar dan pekerja.'
+                    },
+                    {
+                        id: 'c2-kepala',
+                        type: 'kepala',
+                        text: 'YOGYAKARTA — Sekelompok mahasiswa teknik di Yogyakarta memperkenalkan prototipe helm pintar pendeteksi kantuk pada pameran teknologi kampus, Rabu lalu. Perangkat ini dirancang untuk menekan angka kecelakaan lalu lintas akibat pengendara yang kelelahan.'
+                    },
+                    {
+                        id: 'c2-tubuh',
+                        type: 'tubuh',
+                        text: 'Helm ini dilengkapi sensor detak jantung di bagian pelipis dan sensor kemiringan kepala. Ketika sensor mendeteksi tanda-tanda kantuk atau kepala tertunduk secara tiba-tiba, alarm kecil di dekat telinga akan berbunyi dan helm bergetar lembut untuk membangunkan pengendara.'
+                    }
+                ]
+            }
+        ];
+
+        function loadSimulation(caseIdx) {
+            appState.simCaseIndex = caseIdx;
+            appState.selectedCardId = null;
+            appState.simPlacements = { kepala: null, tubuh: null, ekor: null };
+
+            // Update styling tombol kasus
+            document.getElementById('sim-case-0').className = caseIdx === 0
+                ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-brand-600 shadow-sm'
+                : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900';
+            document.getElementById('sim-case-1').className = caseIdx === 1
+                ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-brand-600 shadow-sm'
+                : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900';
+
+            const currentCase = simulationCases[caseIdx];
+            document.getElementById('sim-headline').textContent = currentCase.headline;
+            document.getElementById('sim-feedback').classList.add('hidden');
+
+            renderSimulationBoard();
+        }
+
+        function renderSimulationBoard() {
+            const currentCase = simulationCases[appState.simCaseIndex];
+            const bankEl = document.getElementById('sim-bank');
+            bankEl.innerHTML = '';
+
+            // Tampilkan item yang belum ditempatkan ke slot
+            const placedIds = Object.values(appState.simPlacements).filter(Boolean).map(i => i.id);
+
+            currentCase.items.forEach((item, idx) => {
+                if (!placedIds.includes(item.id)) {
+                    const isSelected = appState.selectedCardId === item.id;
+                    const card = document.createElement('div');
+                    card.onclick = () => selectSimCard(item.id);
+                    card.className = `cursor-pointer p-4 rounded-2xl border-2 transition-all text-sm leading-relaxed ${
+                        isSelected
+                            ? 'border-brand-600 bg-brand-50 shadow-md ring-2 ring-brand-300'
+                            : 'border-slate-200 bg-slate-50 hover:border-brand-400 hover:bg-white'
+                    }`;
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-xs font-bold text-brand-600 bg-brand-100 px-2 py-0.5 rounded-md">Potongan #${idx + 1}</span>
+                            <span class="text-xs font-semibold ${isSelected ? 'text-brand-700' : 'text-slate-400'}">
+                                ${isSelected ? '✅ Terpilih (Klik slot tujuan)' : 'Klik untuk pilih'}
+                            </span>
+                        </div>
+                        <p class="text-slate-700">${item.text}</p>
+                    `;
+                    bankEl.appendChild(card);
+                }
+            });
+
+            if (bankEl.children.length === 0) {
+                bankEl.innerHTML = `<div class="p-4 rounded-2xl bg-mint-50 border border-mint-200 text-mint-700 text-xs font-bold text-center">Semua paragraf telah ditempatkan! Silakan klik "Periksa Susunan Redaksi".</div>`;
+            }
+
+            // Render isi masing-masing slot
+            ['kepala', 'tubuh', 'ekor'].forEach(slotKey => {
+                const contentEl = document.getElementById(`content-${slotKey}`);
+                const statusEl = document.getElementById(`status-${slotKey}`);
+                const placedItem = appState.simPlacements[slotKey];
+
+                if (placedItem) {
+                    contentEl.innerHTML = `<p class="text-slate-800 leading-relaxed">${placedItem.text}</p>`;
+                    statusEl.textContent = 'Terisi (Klik untuk ganti/lepas)';
+                } else {
+                    contentEl.innerHTML = `<span class="text-slate-400 italic">Belum ada paragraf dipilih...</span>`;
+                    statusEl.textContent = 'Klik untuk menaruh paragraf';
+                }
+            });
+        }
+
+        function selectSimCard(itemId) {
+            appState.selectedCardId = (appState.selectedCardId === itemId) ? null : itemId;
+            renderSimulationBoard();
+        }
+
+        function placeToSlot(slotKey) {
+            const currentCase = simulationCases[appState.simCaseIndex];
+
+            // Jika user sedang memilih kartu dari bank, masukkan ke slot ini
+            if (appState.selectedCardId) {
+                const itemObj = currentCase.items.find(i => i.id === appState.selectedCardId);
+                appState.simPlacements[slotKey] = itemObj;
+                appState.selectedCardId = null;
+                document.getElementById('sim-feedback').classList.add('hidden');
+                renderSimulationBoard();
+            } else if (appState.simPlacements[slotKey]) {
+                // Jika tidak ada kartu terpilih tapi slot terisi, kembalikan ke bank
+                appState.simPlacements[slotKey] = null;
+                document.getElementById('sim-feedback').classList.add('hidden');
+                renderSimulationBoard();
+            }
+        }
+
+        function resetSimulation() {
+            appState.selectedCardId = null;
+            appState.simPlacements = { kepala: null, tubuh: null, ekor: null };
+            document.getElementById('sim-feedback').classList.add('hidden');
+            renderSimulationBoard();
+        }
+
+        function checkSimulation() {
+            const { kepala, tubuh, ekor } = appState.simPlacements;
+            const fbEl = document.getElementById('sim-feedback');
+            fbEl.classList.remove('hidden');
+
+            if (!kepala || !tubuh || !ekor) {
+                fbEl.className = 'p-4 rounded-2xl border border-amber-300 bg-amber-50 text-amber-800 text-sm font-medium animate-pop';
+                fbEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Lengkapi ketiga kotak struktur (Kepala, Tubuh, dan Ekor Berita) terlebih dahulu sebelum memeriksa!`;
+                return;
+            }
+
+            const isKepalaOk = kepala.type === 'kepala';
+            const isTubuhOk = tubuh.type === 'tubuh';
+            const isEkorOk = ekor.type === 'ekor';
+
+            if (isKepalaOk && isTubuhOk && isEkorOk) {
+                fbEl.className = 'p-4 rounded-2xl border-2 border-mint-400 bg-mint-50 text-mint-900 text-sm space-y-1 animate-pop';
+                fbEl.innerHTML = `
+                    <p class="font-bold text-base"><i class="fa-solid fa-circle-check text-mint-600 mr-1"></i> Luar Biasa! Susunan Redaksimu Tepat!</p>
+                    <p>Kamu berhasil meletakkan informasi inti (ADIKSIMBA) di <strong>Kepala Berita</strong>, penjelasan cara kerja inovasi di <strong>Tubuh Berita</strong>, serta harapan pengembangan di <strong>Ekor Berita</strong>.</p>
+                `;
+                speakText('Luar biasa! Susunan redaksimu tepat sekali!');
+                if (!appState.simCompleted[appState.simCaseIndex]) {
+                    appState.simCompleted[appState.simCaseIndex] = true;
+                    addScore(30);
+                    confetti({ particleCount: 60, spread: 60, origin: { y: 0.7 } });
+                }
+            } else {
+                let hints = [];
+                if (!isKepalaOk) hints.push('<strong>Kepala Berita</strong> seharusnya berisi ringkasan inti peristiwa (Apa, Siapa, Di mana, Kapan).');
+                if (!isTubuhOk) hints.push('<strong>Tubuh Berita</strong> seharusnya menjelaskan cara kerja alat/inovasi secara rinci.');
+                if (!isEkorOk) hints.push('<strong>Ekor Berita</strong> seharusnya berisi rencana tindak lanjut atau harapan penutup.');
+
+                fbEl.className = 'p-4 rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-900 text-sm space-y-1 animate-pop';
+                fbEl.innerHTML = `
+                    <p class="font-bold"><i class="fa-solid fa-circle-xmark text-rose-600 mr-1"></i> Masih ada susunan yang tertukar, ayo perbaiki!</p>
+                    <ul class="list-disc pl-5 text-xs space-y-1 mt-1">${hints.map(h => `<li>${h}</li>`).join('')}</ul>
+                `;
+                speakText('Masih ada bagian yang tertukar. Periksa kembali petunjuk struktur beritanya ya!');
+            }
+        }
+
+        // -------------------- 6. LATIHAN SOAL & UMPAN BALIK --------------------
+        const quizQuestions = [
+            {
+                passage: '“SEMARANG — Siswa SMA di Semarang menciptakan aplikasi ponsel bernama "TaniCerdas" yang mampu mendeteksi penyakit tanaman cabai hanya lewat foto daun pada pekan lalu.”',
+                question: 'Berdasarkan struktur teks berita, cuplikan paragraf di atas termasuk ke dalam bagian...',
+                options: [
+                    'Kepala berita, karena memuat informasi paling penting (Apa, Siapa, Di mana, Kapan) secara ringkas.',
+                    'Tubuh berita, karena menjelaskan secara rinci cara kerja algoritma pemrograman aplikasi tersebut.',
+                    'Ekor berita, karena berisi harapan pengembang agar aplikasi digunakan oleh petani di seluruh Indonesia.',
+                    'Judul berita, karena ditulis dengan huruf kapital pada bagian nama kota tempat kejadian.'
+                ],
+                correctIndex: 0,
+                explanation: 'Tepat! Paragraf tersebut merupakan <strong>kepala berita (lead)</strong> karena langsung menyajikan inti berita inovasi (unsur Siapa: siswa SMA, Apa: menciptakan aplikasi TaniCerdas, Di mana: Semarang, Kapan: pekan lalu).'
+            },
+            {
+                passage: '“Sensor kelembapan tanah yang dirakit oleh tim siswa tersebut bekerja otomatis menyalakan pompa air mini ketika kadar air di pot turun di bawah 40 persen. ‘Kami menggunakan bahan pipa bekas dan panel surya kecil agar hemat listrik,’ ungkap Dito selaku ketua tim.”',
+                question: 'Mengapa cuplikan teks berita inovasi di atas dikategorikan sebagai bagian tubuh berita?',
+                options: [
+                    'Karena terletak di bagian paling akhir sebagai penutup tulisan.',
+                    'Karena menguraikan proses cara kerja inovasi dan menyertakan kutipan narasumber.',
+                    'Karena hanya berisi sapaan pembuka yang menghibur pembaca.',
+                    'Karena memuat daftar pustaka penelitian ilmiah siswa.'
+                ],
+                correctIndex: 1,
+                explanation: 'Benar! <strong>Tubuh berita</strong> berfungsi menjabarkan rincian <em>bagaimana</em> inovasi bekerja serta menyajikan pernyataan langsung dari narasumber (Dito).'
+            },
+            {
+                passage: '“Ke depannya, kelompok remaja karang taruna tersebut berencana bekerja sama dengan bank sampah kelurahan untuk memperluas produksi batako dari limbah plastik ini.”',
+                question: 'Bagian struktur berita yang ditunjukkan oleh kutipan paragraf tersebut adalah...',
+                options: [
+                    'Kepala berita',
+                    'Tubuh berita',
+                    'Ekor berita',
+                    'Teras berita'
+                ],
+                correctIndex: 2,
+                explanation: 'Bagus! Kutipan tersebut merupakan <strong>ekor berita</strong> karena berisi informasi tambahan berupa rencana tindak lanjut atau harapan di masa mendatang setelah inti dan rincian inovasi selesai dipaparkan.'
+            },
+            {
+                passage: 'Sebuah redaksi majalah dinding sekolah ingin menulis berita tentang inovasi “Lilin Aromaterapi dari Minyak Jelantah” buatan kelas XI IPS. Redaksi ingin menerapkan pola piramida terbalik agar pembaca langsung tertarik.',
+                question: 'Manakah kalimat yang paling tepat diletakkan pada bagian kepala berita?',
+                options: [
+                    'Minyak jelantah disaring terlebih dahulu menggunakan arang aktif selama 24 jam agar baunya hilang.',
+                    'Siswa kelas XI IPS berhasil mengolah limbah minyak jelantah menjadi lilin aromaterapi bernilai jual tinggi pada pameran kewirausahaan sekolah, Jumat lalu.',
+                    'Ibu Kepala Sekolah berharap produk lilin ini dapat dipasarkan melalui koperasi siswa bulan depan.',
+                    'Selain minyak jelantah, bahan tambahan yang diperlukan adalah minyak esensial aroma lavender dan sumbu katun.'
+                ],
+                correctIndex: 1,
+                explanation: 'Sempurna! Pilihan B memuat pokok peristiwa utama secara utuh dan menarik (Siapa, Apa, Di mana, Kapan), sehingga sangat cocok sebagai <strong>kepala berita</strong>. Pilihan A dan D adalah tubuh berita, sedangkan C adalah ekor berita.'
+            },
+            {
+                passage: 'Dalam struktur piramida terbalik berita inovasi, informasi disusun dari tingkat kepentingan tertinggi ke tingkat kepentingan terendah.',
+                question: 'Apa keuntungan utama penyusunan struktur berita dengan meletakkan kepala berita di paling atas dan ekor berita di paling bawah?',
+                options: [
+                    'Pembaca dapat langsung memahami inti inovasi sejak paragraf pertama meski tidak membaca hingga selesai.',
+                    'Penulis berita tidak perlu melakukan wawancara dengan pencipta inovasi.',
+                    'Berita menjadi lebih panjang karena semua informasi diulang-ulang di setiap bagian.',
+                    'Ekor berita menjadi bagian yang paling wajib dibaca terlebih dahulu.'
+                ],
+                correctIndex: 0,
+                explanation: 'Tepat sekali! Pola piramida terbalik memudahkan pembaca menangkap <strong>inti informasi secara cepat</strong> di bagian kepala berita, sementara rincian (tubuh) dan informasi pelengkap (ekor) mengikuti di bawahnya.'
+            }
+        ];
+
+        function renderQuestion() {
+            const q = quizQuestions[appState.quizIndex];
+            appState.quizAnswered = false;
+
+            document.getElementById('quiz-counter').textContent = `Soal ${appState.quizIndex + 1} / ${quizQuestions.length}`;
+            document.getElementById('quiz-passage').textContent = q.passage;
+            document.getElementById('quiz-question').textContent = q.question;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('btn-next-quiz').classList.add('hidden');
+
+            const optionsEl = document.getElementById('quiz-options');
+            optionsEl.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.onclick = () => checkAnswer(idx);
+                btn.id = `opt-btn-${idx}`;
+                btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-brand-500 hover:bg-sky-50/50 transition-all flex items-start gap-3 group';
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-brand-600 group-hover:text-white font-display font-bold text-sm flex items-center justify-center shrink-0 transition-colors">${letters[idx]}</span>
+                    <span class="text-sm sm:text-base text-slate-700 pt-0.5">${optText}</span>
+                `;
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIdx) {
+            if (appState.quizAnswered) return;
+            appState.quizAnswered = true;
+
+            const q = quizQuestions[appState.quizIndex];
+            const isCorrect = selectedIdx === q.correctIndex;
+            const fbEl = document.getElementById('quiz-feedback');
+            const fbTitle = document.getElementById('quiz-feedback-title');
+            const fbExp = document.getElementById('quiz-feedback-explanation');
+
+            // Warnai semua opsi
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`opt-btn-${idx}`);
+                btn.disabled = true;
+                if (idx === q.correctIndex) {
+                    btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-mint-500 bg-mint-50 flex items-start gap-3';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 flex items-start gap-3';
+                } else {
+                    btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-slate-100 opacity-50 flex items-start gap-3';
+                }
+            });
+
+            fbEl.classList.remove('hidden');
+            if (isCorrect) {
+                appState.quizScore += 20;
+                addScore(20);
+                fbEl.className = 'p-5 rounded-2xl border-2 border-mint-400 bg-mint-50 text-mint-900 space-y-1 animate-pop';
+                fbTitle.innerHTML = `<i class="fa-solid fa-circle-check text-mint-600"></i> Jawabanmu Benar! (+20 Poin)`;
+                speakText('Jawabanmu benar! Hebat!');
+            } else {
+                fbEl.className = 'p-5 rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-900 space-y-1 animate-pop';
+                fbTitle.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600"></i> Kurang Tepat, Yuk Simak Pembahasannya!`;
+                speakText('Jawabanmu kurang tepat. Yuk simak pembahasannya.');
+            }
+            fbExp.innerHTML = q.explanation;
+
+            const nextBtn = document.getElementById('btn-next-quiz');
+            nextBtn.classList.remove('hidden');
+            nextBtn.querySelector('span').textContent = (appState.quizIndex === quizQuestions.length - 1)
+                ? 'Lihat Hasil Akhir'
+                : 'Soal Berikutnya';
+        }
+
+        function nextQuestion() {
+            if (appState.quizIndex < quizQuestions.length - 1) {
+                appState.quizIndex++;
+                renderQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-body').classList.add('hidden');
+            document.getElementById('btn-next-quiz').classList.add('hidden');
+            document.getElementById('quiz-result-screen').classList.remove('hidden');
+            document.getElementById('quiz-final-score').textContent = `${appState.quizScore} / 100`;
+
+            const msgEl = document.getElementById('quiz-final-msg');
+            if (appState.quizScore >= 80) {
+                msgEl.textContent = 'Luar biasa! Kamu sudah sangat mahir mengidentifikasi kepala, tubuh, dan ekor berita inovasi.';
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            } else {
+                msgEl.textContent = 'Bagus! Kamu sudah mencoba dengan baik. Kamu bisa mengulang kuis atau meninjau kembali bagian Bedah Struktur agar makin paham.';
+            }
+        }
+
+        function restartQuiz() {
+            appState.quizIndex = 0;
+            appState.quizScore = 0;
+            document.getElementById('quiz-body').classList.remove('hidden');
+            document.getElementById('quiz-result-screen').classList.add('hidden');
+            renderQuestion();
+        }
+
+        function speakCurrentQuestion() {
+            const q = quizQuestions[appState.quizIndex];
+            speakText(`${q.passage}. Pertanyaannya: ${q.question}`);
+        }
+
+        // -------------------- 7. REFLEKSI DIRI --------------------
+        function selectMood(mood) {
+            appState.selectedMood = mood;
+            document.querySelectorAll('.mood-btn').forEach(btn => {
+                btn.classList.remove('border-brand-500', 'bg-brand-50', 'scale-105');
+            });
+            const active = document.getElementById(`mood-${mood}`);
+            active.classList.add('border-brand-500', 'bg-brand-50', 'scale-105');
+        }
+
+        function submitReflection() {
+            const note = document.getElementById('reflection-note').value.trim();
+            const msgBox = document.getElementById('reflection-saved-msg');
+
+            if (!appState.selectedMood && !note) {
+                speakText('Silakan pilih emotikon perasaanmu atau tuliskan catatan refleksi terlebih dahulu ya.');
+                document.getElementById('reflection-note').focus();
+                return;
+            }
+
+            addScore(15);
+            document.getElementById('final-total-points').textContent = appState.score;
+            document.getElementById('final-rank-badge').textContent = document.getElementById('user-level').textContent;
+            msgBox.classList.remove('hidden');
+            confetti({ particleCount: 80, spread: 70, origin: { y: 0.7 } });
+            speakText('Terima kasih atas refleksimu! Kamu telah menyelesaikan seluruh rangkaian pembelajaran hari ini.');
+        }
+
+        // -------------------- INISIALISASI AWAL --------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            selectPyramidPart('kepala');
+            loadSimulation(0);
+            renderQuestion();
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
